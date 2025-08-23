@@ -109,7 +109,7 @@ const About: React.FC = () => {
                   className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex flex-col justify-center"
                 >
                   <div className="text-center">
-                    <div className="text-xl font-black text-white mb-1">5+</div>
+                    <div className="text-xl font-black text-white mb-1">2+</div>
                     <div className="text-zinc-400 text-xs">Years Experience</div>
                   </div>
                   <div className="mt-3 pt-3 border-t border-zinc-800 text-center">
