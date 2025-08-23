@@ -5,10 +5,24 @@ import { Calendar, MapPin, ExternalLink } from 'lucide-react';
 const Experience: React.FC = () => {
   const experiences = [
     {
+      title: 'Full Stack Developer',
+      company: 'TrainingMug',
+      location: 'Remote',
+      period: " August'25- Present",
+      type: 'full-time',
+      description: ' Built and optimized React.js and Next.js user interfaces, enhancing responsiveness and performance.',
+      achievements: [
+        'Designed and implemented RESTful APIs and integrated them with frontend for seamless data flow.',
+        'Translated wireframes and mockups into functional components, ensuring pixel-perfect UI.',
+        'Improved frontend performance, reducing load times and boosting user experience.',
+      ],
+      technologies: ['React', 'Next.js', 'RestAPIs', 'Optimizing Performance', 'Swagger']
+    },
+    {
       title: 'Freelance Web Developer',
       company: 'Freelance',
       location: 'Remote',
-      period: " April'25- Present",
+      period: " April'25- July'25",
       type: 'Part-time',
       description: ' Delivered and maintained a full-stack e-commerce web app - SHOPIXO.',
       achievements: [
