@@ -1,11 +1,11 @@
 # Stage 1: Install dependencies with Bun
-FROM oven/bun:1.2-alpine AS deps
+FROM oven/bun:1-alpine AS deps
 WORKDIR /app
-COPY package.json bun.lock ./
+COPY package.json package-lock.json ./
 RUN bun install --frozen-lockfile
 
 # Stage 2: Build Next.js standalone bundle
-FROM oven/bun:1.2-alpine AS builder
+FROM oven/bun:1-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
