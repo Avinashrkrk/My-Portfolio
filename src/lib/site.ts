@@ -141,16 +141,24 @@ export const archiveProjects: readonly ArchiveItem[] = [
 
 export const skillGroups: readonly { label: string; items: string }[] = [
   {
+    label: "Languages",
+    items: "TypeScript, JavaScript, Python, SQL",
+  },
+  {
     label: "Frontend",
-    items: "TypeScript, JavaScript, React, Next.js, Tailwind CSS",
+    items: "React, Next.js, Tailwind CSS, HTML5, CSS3, Zustand, Redux",
+  },
+  {
+    label: "Backend and databases",
+    items: "Node.js, Express, Drizzle ORM, PostgreSQL, MySQL, Supabase",
   },
   {
     label: "DevOps",
     items: "Linux, shell scripting, networking, Docker, GitHub Actions, CI/CD",
   },
   {
-    label: "Also",
-    items: "Python, SQL",
+    label: "AI/ML",
+    items: "PyTorch, RAG, LLMs, OpenCV, YOLO",
   },
 ] as const;
 
