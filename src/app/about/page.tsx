@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { researchAndAwards, siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -112,7 +111,6 @@ export default function AboutPage() {
           <a href={siteConfig.resumePath} download="Avinash_Pathak_Resume.pdf">
             Download resume
           </a>
-          <Link href="/pipeline">View delivery pipeline</Link>
         </section>
       </div>
     </div>

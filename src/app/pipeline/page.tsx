@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DynamicPipelineDiagram } from "@/components/DynamicDiagram";
+import { PipelineDiagram } from "@/components/PipelineDiagram";
 import { getBuildInfo } from "@/lib/build-info";
 import { siteConfig } from "@/lib/site";
 
@@ -67,7 +67,7 @@ export default function PipelinePage() {
             Select a stage (or use arrow keys) to inspect the actual config that
             runs it and why it exists.
           </p>
-          <DynamicPipelineDiagram passedMap={passedMap} />
+          <PipelineDiagram passedMap={passedMap} />
         </section>
 
         {hasLighthouse && (
