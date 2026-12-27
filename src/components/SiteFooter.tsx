@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { siteConfig } from "@/lib/site";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-rule mt-20">
+    <footer className="border-t border-rule bg-surface">
       <div className="mx-auto max-w-[1120px] px-5 sm:px-8 py-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 font-ui text-sm text-muted">
         <p>
           {siteConfig.name} · {siteConfig.location}
@@ -16,7 +15,6 @@ export function SiteFooter() {
           <a href={siteConfig.linkedin} target="_blank" rel="noreferrer">
             LinkedIn
           </a>
-          <Link href="/pipeline">Pipeline</Link>
         </div>
       </div>
     </footer>

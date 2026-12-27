@@ -3,11 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --color-bg: #F6F7F5;
+  --color-bg: #FFFFFF;
+  --color-band: #ECEFE9;
   --color-surface: #FFFFFF;
+  --color-muted-surface: #F6F7F5;
   --color-text: #17201C;
   --color-muted: #55605A;
-  --color-rule: #D9DEDA;
+  --color-rule: #D5DBD4;
   --color-accent: #1D6B4F;
   --color-accent-fg: #FFFFFF;
   color-scheme: light;
@@ -15,7 +17,9 @@
 
 .dark {
   --color-bg: #121614;
+  --color-band: #181E1B;
   --color-surface: #1A201D;
+  --color-muted-surface: #151A17;
   --color-text: #E6EBE8;
   --color-muted: #9BA7A1;
   --color-rule: #2C3531;
@@ -29,13 +33,14 @@ html {
   color: var(--color-text);
   font-size: 16px;
   scroll-behavior: smooth;
+  scroll-padding-top: 64px;
 }
 
 body {
   background-color: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-source-serif-4), Georgia, serif;
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -98,48 +103,16 @@ a.plain-link:hover {
   top: 1rem;
 }
 
-/* Full-width pipeline horizontal traveling pulse */
-@keyframes pipelinePulseX {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(420%);
-  }
+/* Hide scrollbars inside horizontal mobile nav strip */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-.pipeline-pulse-x {
-  animation: pipelinePulseX 3.4s linear infinite;
-}
-
-/* Full-width pipeline vertical traveling pulse (mobile) */
-@keyframes pipelinePulseY {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(420%);
-  }
-}
-
-.pipeline-pulse-y {
-  animation: pipelinePulseY 3.4s linear infinite;
-}
-
-@keyframes stageLightUp {
-  0% {
-    opacity: 0.45;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-.pipeline-stage-lit {
-  animation: stageLightUp 360ms ease-out forwards;
-}
-
-/* Selected work mini diagram hover flow */
+/* Project card hover flow animation */
 .work-flow-line {
   stroke: var(--color-rule);
   transition: stroke 220ms ease;

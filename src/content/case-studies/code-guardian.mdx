@@ -4,8 +4,13 @@ subtitle: "Automated pull request code review with GitHub Apps, Inngest, and Gem
 date: "2025"
 context: "Lead personal project"
 stack: "Next.js 15, TypeScript, Drizzle ORM, Neon PostgreSQL, Inngest, Gemini API, GitHub Apps, Auth.js v5"
+liveUrl: "https://code-guardian-psi.vercel.app/"
 diagramType: "code-guardian"
 ---
+
+Event-driven GitHub pull request reviewer that runs asynchronous AI code reviews and answers `@CodeGuardian` follow-up questions directly on PR threads.
+Built with Next.js 15, Inngest durable step functions, Drizzle ORM on Neon PostgreSQL, a GitHub App, and a Gemini Flash fallback chain.
+Separates fast HMAC-verified webhook ingestion from retryable background jobs so reviews survive rate limits and webhook timeouts.
 
 ## Problem
 

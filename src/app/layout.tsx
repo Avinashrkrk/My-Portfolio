@@ -27,12 +27,12 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} — Frontend developer with DevOps skills`,
+    default: `${siteConfig.name} — ${siteConfig.role}`,
     template: `%s — ${siteConfig.name}`,
   },
   description: siteConfig.intro,
   openGraph: {
-    title: `${siteConfig.name} — Frontend developer with DevOps skills`,
+    title: `${siteConfig.name} — ${siteConfig.role}`,
     description: siteConfig.intro,
     url: siteConfig.url,
     siteName: siteConfig.name,
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — Frontend developer with DevOps skills`,
+    title: `${siteConfig.name} — ${siteConfig.role}`,
     description: siteConfig.intro,
   },
   alternates: {
@@ -49,12 +49,11 @@ export const metadata: Metadata = {
   },
 };
 
+// Light theme is the default; dark applies only when explicitly toggled.
 const themeInitScript = `
 (function() {
   try {
-    var stored = localStorage.getItem('theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (stored === 'dark' || (!stored && prefersDark)) {
+    if (localStorage.getItem('theme') === 'dark') {
       document.documentElement.classList.add('dark');
     }
   } catch (e) {}
