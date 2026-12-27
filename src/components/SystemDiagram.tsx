@@ -46,35 +46,35 @@ const ACCREDITPRO_STEPS: readonly DiagramStep[] = [
     label: "CSV intake",
     sublabel: "Schema & dupes",
     detail:
-      "Files are parsed and validated on the client for schema shape, hierarchy prerequisites, and in-file duplicates before any multipart request is sent.",
+      "Files are parsed and validated on the client for schema shape, hierarchy prerequisites, and in-file duplicates before any upload request is sent.",
   },
   {
     id: "guard",
     label: "RBAC guard",
-    sublabel: "useReadOnly()",
+    sublabel: "Read-only mode",
     detail:
-      "Protected routes enforce role access across 8+ portals (HOD, IQAC, Institutional Admin, Coordinator). Super Admin impersonation sessions run through useReadOnly() to block writes.",
+      "Protected routes enforce role access across 8+ portals (HOD, IQAC, Institutional Admin, Coordinator). Super Admin impersonation sessions run in read-only mode to block writes.",
   },
   {
     id: "api",
     label: "Typed API layer",
-    sublabel: "JWT refresh",
+    sublabel: "Token refresh",
     detail:
-      "Frontend services unwrap Spring Boot ApiResponse<T> payloads with Bearer token injection, queued 401 silent refresh, and deduplicated 403 notifications.",
+      "Frontend services unwrap typed API responses with bearer token injection, queued silent refresh on expiry, and deduplicated permission notifications.",
   },
   {
     id: "core",
     label: "Spring Boot core",
     sublabel: "Tenant scope",
     detail:
-      "REST controllers resolve institutionId and departmentId scope before routing requests to domain services, workflow approval states, and report generation.",
+      "REST endpoints resolve institution and department scope before routing requests to domain services, approval workflows, and report generation.",
   },
   {
     id: "storage",
     label: "Data & storage",
     sublabel: "DB & object store",
     detail:
-      "Records persist in PostgreSQL with Flyway migrations; uploaded evidence streams through a storage adapter supporting Azure Blob Storage and Cloudflare R2.",
+      "Records persist in PostgreSQL with schema migrations; uploaded evidence streams through a storage adapter supporting cloud object storage.",
   },
 ];
 
