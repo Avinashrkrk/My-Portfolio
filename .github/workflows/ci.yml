@@ -53,10 +53,15 @@ jobs:
           if [ -d .lighthouseci ]; then
             LATEST_REPORT="$(ls -t .lighthouseci/lhr-*.json 2>/dev/null | head -n 1 || true)"
             if [ -n "${LATEST_REPORT}" ]; then
-              echo "LH_PERFORMANCE=$(jq -r '(.categories.performance.score * 100) | round' "${LATEST_REPORT}")" >> "$GITHUB_ENV"
-              echo "LH_ACCESSIBILITY=$(jq -r '(.categories.accessibility.score * 100) | round' "${LATEST_REPORT}")" >> "$GITHUB_ENV"
-              echo "LH_BEST_PRACTICES=$(jq -r '(.categories["best-practices"].score * 100) | round' "${LATEST_REPORT}")" >> "$GITHUB_ENV"
-              echo "LH_SEO=$(jq -r '(.categories.seo.score * 100) | round' "${LATEST_REPORT}")" >> "$GITHUB_ENV"
+              LH_P="$(jq -r '(.categories.performance.score * 100) | round' "${LATEST_REPORT}")"
+              LH_A="$(jq -r '(.categories.accessibility.score * 100) | round' "${LATEST_REPORT}")"
+              LH_B="$(jq -r '(.categories["best-practices"].score * 100) | round' "${LATEST_REPORT}")"
+              LH_S="$(jq -r '(.categories.seo.score * 100) | round' "${LATEST_REPORT}")"
+              echo "Lighthouse scores — Perf: ${LH_P}, A11y: ${LH_A}, Best Practices: ${LH_B}, SEO: ${LH_S}"
+              echo "LH_PERFORMANCE=${LH_P}" >> "$GITHUB_ENV"
+              echo "LH_ACCESSIBILITY=${LH_A}" >> "$GITHUB_ENV"
+              echo "LH_BEST_PRACTICES=${LH_B}" >> "$GITHUB_ENV"
+              echo "LH_SEO=${LH_S}" >> "$GITHUB_ENV"
             fi
           fi
           docker rm -f portfolio-lh || true
