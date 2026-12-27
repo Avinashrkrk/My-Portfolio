@@ -69,7 +69,9 @@ export default function AboutPage() {
             </div>
             <div>
               <p className="font-ui font-semibold text-text leading-snug">
-                &ldquo;{paper.title}&rdquo;
+                <a href={paper.url} target="_blank" rel="noreferrer">
+                  &ldquo;{paper.title}&rdquo;
+                </a>
               </p>
               <p className="text-muted mt-1">Co-author · {paper.venue}</p>
             </div>

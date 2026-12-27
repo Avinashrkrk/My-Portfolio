@@ -178,12 +178,18 @@ export const researchAndAwards = {
   },
   awards: [
     {
+      date: "Apr 2025",
+      title: "JIS Innovation Award",
+      detail: "Research and publication.",
+    },
+    {
       date: "Feb 2025",
       title: "Best Student Project, JIS Samman 2025",
+      detail: "Awarded for my research paper.",
     },
     {
       date: "2024",
-      title: "1st of 30 teams, JIS University Coding Hackathon 2024",
+      title: "1st of 30 teams, JIS Coding Hackathon 2024",
       detail: "Led a team of 5.",
     },
   ],
