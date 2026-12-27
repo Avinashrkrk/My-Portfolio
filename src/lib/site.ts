@@ -119,11 +119,6 @@ export const archiveProjects: readonly ArchiveItem[] = [
     repoUrl: "https://github.com/Avinashrkrk/ATS-Score-Checker-",
   },
   {
-    name: "Shopixo",
-    note: "E-commerce app built with React, TypeScript, Supabase, and PostgreSQL.",
-    repoUrl: "https://github.com/Avinashrkrk/Shopixo",
-  },
-  {
     name: "Whispr",
     note: "Real-time chat app built with React, TypeScript, Supabase, and PostgreSQL.",
   },
