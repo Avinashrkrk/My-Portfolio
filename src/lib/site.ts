@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "Avinash Pathak",
-  role: "Software developer moving into DevOps and cloud",
+  role: "Software Engineer · Frontend & DevOps",
   location: "Kolkata, India",
   availability: "Open to full-time roles",
   email: "avinashpathak298@gmail.com",
@@ -10,7 +10,7 @@ export const siteConfig = {
   repoUrl: "https://github.com/Avinashrkrk/My-Portfolio",
   resumePath: "/Avinash_Pathak.pdf",
   intro:
-    "I build web apps with Next.js and TypeScript, and I am learning Linux, networking and cloud.",
+    "I build web applications with Next.js and TypeScript, and ship them with Docker and GitHub Actions.",
 } as const;
 
 export interface WorkEntry {
@@ -96,6 +96,7 @@ export const projects: readonly ProjectEntry[] = [
     previewKind: "code-guardian",
     featured: true,
     mdxSlug: "code-guardian",
+    liveUrl: "https://code-guardian-psi.vercel.app/",
   },
   {
     slug: "accreditpro",
@@ -170,17 +171,24 @@ export const projects: readonly ProjectEntry[] = [
 
 export const skillGroups: readonly { label: string; items: string }[] = [
   {
-    label: "I build with",
-    items:
-      "TypeScript, JavaScript, React, Next.js, Tailwind CSS, HTML, CSS, Zustand, Redux, Node.js, PostgreSQL, Supabase, Drizzle ORM, Python, SQL, Docker, GitHub Actions, CI/CD",
+    label: "Languages",
+    items: "TypeScript, JavaScript, Python, SQL",
   },
   {
-    label: "AI/ML",
+    label: "Frontend",
+    items: "React, Next.js, Tailwind CSS, HTML5, CSS3, Zustand, Redux",
+  },
+  {
+    label: "Backend & Data",
+    items: "Node.js, PostgreSQL, Supabase, Drizzle ORM",
+  },
+  {
+    label: "DevOps & CI/CD",
+    items: "Docker, GitHub Actions, CI/CD, Linux, shell scripting, networking",
+  },
+  {
+    label: "AI / ML",
     items: "PyTorch, RAG, LLMs, OpenCV, YOLO",
-  },
-  {
-    label: "Currently learning",
-    items: "Linux, shell scripting, networking",
   },
 ] as const;
 

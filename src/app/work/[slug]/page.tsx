@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import { ArchitectureDiagram } from "@/components/ArchitectureDiagram";
 import { DynamicSystemDiagram } from "@/components/DynamicDiagram";
 import { getCaseStudyBySlug, getCaseStudySlugs } from "@/lib/case-studies";
 
@@ -55,7 +56,12 @@ export default async function CaseStudyPage({ params }: PageProps) {
         {...props}
       />
     ),
-    SystemDiagram: () => <DynamicSystemDiagram variant={study.diagramType} />,
+    SystemDiagram: () => (
+      <>
+        <ArchitectureDiagram variant={study.diagramType} />
+        <DynamicSystemDiagram variant={study.diagramType} />
+      </>
+    ),
   };
 
   return (
