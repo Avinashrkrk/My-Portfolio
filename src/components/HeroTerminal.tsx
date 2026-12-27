@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import {
-  archiveProjects,
   experience,
-  featuredWork,
+  projects,
   researchAndAwards,
   siteConfig,
   skillGroups,
@@ -71,10 +70,11 @@ function getCommandOutput(raw: string): Omit<HistoryEntry, "id" | "command"> | n
       };
     case "projects":
       return {
-        lines: [
-          ...featuredWork.map((item) => `* ${item.title} (${item.date}) — ${item.label}`),
-          ...archiveProjects.map((item) => `- ${item.name}`),
-        ],
+        lines: projects.map((item) =>
+          item.featured
+            ? `* ${item.title} (${item.date}) — ${item.label}`
+            : `- ${item.title} (${item.label})`
+        ),
         link: {
           label: "Read Code Guardian case study",
           href: "/work/code-guardian",

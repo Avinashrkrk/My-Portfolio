@@ -64,77 +64,106 @@ export const experience: readonly WorkEntry[] = [
   },
 ] as const;
 
-export interface FeaturedWorkItem {
+export interface ProjectEntry {
+  slug: string;
   title: string;
   label: string;
   date: string;
   summary: string;
-  href: string;
-  linkText: string;
+  problem?: string;
+  myPart?: string;
+  featured?: boolean;
+  mdxSlug?: string;
   repoUrl?: string;
   liveUrl?: string;
+  href?: string;
+  linkText?: string;
 }
 
-export const featuredWork: readonly FeaturedWorkItem[] = [
+/**
+ * Single source of truth for all projects.
+ * Adding a new project only requires one entry here (plus optional MDX in
+ * src/content/case-studies/<mdxSlug>.mdx).
+ */
+export const projects: readonly ProjectEntry[] = [
   {
+    slug: "code-guardian",
     title: "Code Guardian",
     label: "Lead project · Case study",
     date: "2025",
     summary:
       "AI code review tool that receives GitHub PR webhooks, runs Inngest background jobs with retry on rate limits, posts Gemini-generated review comments back to the PR, and supports per-repo custom rules.",
+    problem:
+      "PR reviews often wait on reviewer bandwidth, and generic automated comments miss repository-specific conventions.",
+    myPart:
+      "Built the Next.js 15 app, HMAC-verified GitHub webhook receiver, durable Inngest workflows, Drizzle/PostgreSQL rules store, and Gemini fallback chain.",
+    featured: true,
+    mdxSlug: "code-guardian",
     href: "/work/code-guardian",
     linkText: "Read case study",
   },
   {
+    slug: "accreditpro",
     title: "AccreditPro",
     label: "TrainingMug · Case study",
     date: "2025–2026",
     summary:
       "Multi-tenant accreditation platform built with React, TypeScript, and Tailwind CSS against Java Spring Boot REST APIs across 8+ role portals, with client-side CSV validation and read-only impersonation guards.",
+    featured: true,
+    mdxSlug: "accreditpro",
     href: "/work/accreditpro",
     linkText: "Read case study",
   },
   {
+    slug: "shopixo",
     title: "Shopixo",
     label: "Freelance project",
     date: "2025",
     summary:
       "E-commerce web application built with React, TypeScript, Supabase, and PostgreSQL, covering product listings, cart state, and checkout.",
+    featured: true,
     href: "/work#shopixo",
     linkText: "View work details",
     repoUrl: "https://github.com/Avinashrkrk/Shopixo",
   },
-] as const;
-
-export interface ArchiveItem {
-  name: string;
-  note: string;
-  repoUrl?: string;
-}
-
-export const archiveProjects: readonly ArchiveItem[] = [
   {
-    name: "ATS Score Checker",
-    note: "Python, Streamlit, Gemini. Parses a PDF resume, finds keyword gaps against a job description, and returns a score with suggestions.",
+    slug: "ats-score-checker",
+    title: "ATS Score Checker",
+    label: "Python · Streamlit · Gemini",
+    date: "2024",
+    summary:
+      "Parses a PDF resume, finds keyword gaps against a job description, and returns a score with suggestions.",
     repoUrl: "https://github.com/Avinashrkrk/ATS-Score-Checker-",
   },
   {
-    name: "Whispr",
-    note: "Real-time chat app built with React, TypeScript, Supabase, and PostgreSQL.",
+    slug: "whispr",
+    title: "Whispr",
+    label: "React · TypeScript · Supabase · PostgreSQL",
+    date: "2024",
+    summary: "Real-time chat app built with React, TypeScript, Supabase, and PostgreSQL.",
   },
   {
-    name: "Tutorium",
-    note: "Learning management system built with React, Node.js, Socket.io, and WebRTC.",
+    slug: "tutorium",
+    title: "Tutorium",
+    label: "React · Node.js · Socket.io · WebRTC",
+    date: "2024",
+    summary: "Learning management system built with React, Node.js, Socket.io, and WebRTC.",
     repoUrl: "https://github.com/Avinashrkrk/Tutorium",
   },
   {
-    name: "Bitcoin price prediction",
-    note: "Time-series forecasting experiment using LSTM and PyTorch.",
+    slug: "bitcoin-price-prediction",
+    title: "Bitcoin price prediction",
+    label: "LSTM · PyTorch",
+    date: "2024",
+    summary: "Time-series forecasting experiment using LSTM and PyTorch.",
     repoUrl: "https://github.com/Avinashrkrk/Bitcoin-Price-Prediction",
   },
   {
-    name: "Emotion detection",
-    note: "Text classification project using scikit-learn and neattext.",
+    slug: "emotion-detection",
+    title: "Emotion detection",
+    label: "scikit-learn · neattext",
+    date: "2023",
+    summary: "Text classification project using scikit-learn and neattext.",
     repoUrl: "https://github.com/Avinashrkrk/Emotion-Detection",
   },
 ] as const;

@@ -2,9 +2,8 @@ import Link from "next/link";
 import { HeroTerminal } from "@/components/HeroTerminal";
 import { WorkMiniDiagram } from "@/components/WorkMiniDiagram";
 import {
-  archiveProjects,
   experience,
-  featuredWork,
+  projects,
   researchAndAwards,
   siteConfig,
   skillGroups,
@@ -12,6 +11,8 @@ import {
 
 export default function HomePage() {
   const { education, paper, awards } = researchAndAwards;
+  const featuredProjects = projects.filter((p) => p.featured);
+  const compactProjects = projects.filter((p) => !p.featured);
 
   return (
     <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
@@ -75,50 +76,80 @@ export default function HomePage() {
         </div>
 
         <div className="divide-y divide-rule border-b border-rule">
-          {featuredWork.map((item) => (
-            <article
-              key={item.title}
-              className="group py-8 grid grid-cols-1 lg:grid-cols-[120px_minmax(0,1fr)_390px] gap-y-4 lg:gap-x-8 items-center transition-colors"
-            >
-              <div className="font-ui text-sm text-muted lg:self-start lg:pt-1">
-                {item.date}
-              </div>
-
-              <div>
-                <h3 className="font-ui text-2xl font-semibold text-text leading-snug">
-                  <Link href={item.href} className="plain-link">
-                    {item.title}
-                  </Link>
-                </h3>
-                <p className="font-ui text-sm text-muted mt-0.5">{item.label}</p>
-                <p className="mt-3 text-text max-w-[60ch]">{item.summary}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 font-ui text-sm">
-                  <Link href={item.href}>{item.linkText}</Link>
-                  {item.repoUrl && (
-                    <a href={item.repoUrl} target="_blank" rel="noreferrer">
-                      Source
-                    </a>
-                  )}
+          {featuredProjects.map((item) => {
+            const targetHref = item.mdxSlug
+              ? `/work/${item.mdxSlug}`
+              : (item.href ?? "/work");
+            return (
+              <article
+                key={item.slug}
+                className="group py-8 grid grid-cols-1 lg:grid-cols-[120px_minmax(0,1fr)_390px] gap-y-4 lg:gap-x-8 items-center transition-colors"
+              >
+                <div className="font-ui text-sm text-muted lg:self-start lg:pt-1">
+                  {item.date}
                 </div>
-              </div>
 
-              <WorkMiniDiagram title={item.title} />
-            </article>
-          ))}
+                <div>
+                  <h3 className="font-ui text-2xl font-semibold text-text leading-snug">
+                    <Link href={targetHref} className="plain-link">
+                      {item.title}
+                    </Link>
+                  </h3>
+                  <p className="font-ui text-sm text-muted mt-0.5">
+                    {item.label}
+                  </p>
+                  <p className="mt-3 text-text max-w-[60ch]">{item.summary}</p>
+                  {item.problem && (
+                    <p className="mt-2 text-sm text-muted max-w-[60ch]">
+                      <span className="font-ui font-medium text-text">
+                        Problem:{" "}
+                      </span>
+                      {item.problem}
+                    </p>
+                  )}
+                  {item.myPart && (
+                    <p className="mt-1 text-sm text-muted max-w-[60ch]">
+                      <span className="font-ui font-medium text-text">
+                        My part:{" "}
+                      </span>
+                      {item.myPart}
+                    </p>
+                  )}
+                  <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 font-ui text-sm">
+                    <Link href={targetHref}>
+                      {item.linkText ?? "Read more"}
+                    </Link>
+                    {item.liveUrl && (
+                      <a href={item.liveUrl} target="_blank" rel="noreferrer">
+                        Live demo
+                      </a>
+                    )}
+                    {item.repoUrl && (
+                      <a href={item.repoUrl} target="_blank" rel="noreferrer">
+                        Source
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <WorkMiniDiagram title={item.title} />
+              </article>
+            );
+          })}
         </div>
 
         {/* Compact archive list (no duplicate Shopixo) */}
         <ul className="divide-y divide-rule border-b border-rule mt-2">
-          {archiveProjects.map((project) => (
+          {compactProjects.map((project) => (
             <li
-              key={project.name}
+              key={project.slug}
               className="py-3.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-8"
             >
               <div className="max-w-[72ch]">
                 <span className="font-ui font-medium text-text">
-                  {project.name}
+                  {project.title}
                 </span>
-                <span className="text-muted"> — {project.note}</span>
+                <span className="text-muted"> — {project.summary}</span>
               </div>
               {project.repoUrl && (
                 <a
