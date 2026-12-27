@@ -8,22 +8,18 @@ import "./globals.css";
 const schibstedGrotesk = Schibsted_Grotesk({
   subsets: ["latin"],
   variable: "--font-schibsted-grotesk",
-  weight: ["400", "600", "700"],
   display: "swap",
 });
 
 const sourceSerif4 = Source_Serif_4({
   subsets: ["latin"],
   variable: "--font-source-serif-4",
-  weight: ["400"],
-  style: ["normal"],
   display: "swap",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
-  weight: ["400"],
   preload: false,
   display: "swap",
 });
