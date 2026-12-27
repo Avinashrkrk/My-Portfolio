@@ -1,0 +1,10 @@
+{
+  "/sitemap.xml/route": "/sitemap.xml",
+  "/_not-found/page": "/_not-found",
+  "/about/page": "/about",
+  "/page": "/",
+  "/pipeline/page": "/pipeline",
+  "/work/[slug]/page": "/work/[slug]",
+  "/work/page": "/work",
+  "/opengraph-image/route": "/opengraph-image"
+}

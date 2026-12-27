@@ -1,0 +1,50 @@
+---
+title: "AccreditPro"
+subtitle: "Multi-tenant accreditation platform built across 8+ role portals at TrainingMug."
+date: "2025 – 2026"
+context: "Frontend Developer Intern, TrainingMug (company shut down 13 Nov 2026)"
+stack: "React, TypeScript, Tailwind CSS, Java Spring Boot REST APIs, Docker, GitHub Actions"
+diagramType: "accreditpro"
+---
+
+## Problem
+
+Higher-education accreditation workflows involve many roles—HOD, IQAC, Institutional Admin, and domain coordinators—uploading spreadsheets, evidence files, and review records across separate departments and institutions. The platform needed role-isolated portals, safe administrative previews, and a way to reject malformed bulk CSV uploads before bad rows reached the database.
+
+## Constraints
+
+- Multi-tenant data had to stay scoped by institution and department across every portal.
+- Company work: no internal screenshots, source code, or client data are shown here. Only a simplified architecture flow is included.
+- Super Admins needed to preview tenant views without accidentally mutating production records.
+
+## My part
+
+Working as a Frontend Developer Intern at TrainingMug between August 2025 and November 2026, I built core modules in React, TypeScript, and Tailwind CSS against Java Spring Boot REST APIs:
+
+- Role portals and navigation across 8+ institutional roles (including HOD, IQAC, Institutional Admin, and Coordinator).
+- Client-side CSV ingestion with schema validation, in-file duplicate detection, and row-level error reporting so bad data was not committed.
+- Role-based access control on protected routes and a read-only guard (`useReadOnly`) for impersonation sessions.
+- Containerized client builds with Docker and GitHub Actions pipelines running ESLint, `tsc --noEmit` checks, and image deployment.
+
+<SystemDiagram />
+
+## Key decision and the alternative rejected
+
+I enforced strict tenant scoping with zero silent fallbacks, paired with a centralized typed API layer (`api.service.ts` unwrapping `ApiResponse<T>`) and client-side pre-flight validation (duplicate error escalation in `CSVUploadDialog` and hierarchy guards for Program, Regulation, and Batch).
+
+The alternative I rejected was keeping hardcoded fallback IDs (such as `departmentId = 1` or default program and regulation strings) and letting the backend reject invalid CSVs or unauthorized requests after submission. Silent fallbacks make demos look healthy while hiding real bugs—and risk cross-department or cross-tenant writes. Failing loudly with clear guards (`useReadOnly()`, deduplicated `api-403-forbidden` notifications, and row-level CSV error reports) protected data integrity and stopped users from submitting broken batches.
+
+## What went wrong
+
+Three real failure modes surfaced during the pre-demo push:
+
+- **Cleaning up mock data exposed unguarded UI states:** Once empty states replaced hardcoded sample records and early returns guarded missing `departmentId` values, edge cases broke: `0 / 0` produced `NaN%` on KPI cards, loading flags stayed `true` (infinite skeletons), and `SupportingDocumentsPage` crashed on an undefined `currentSection` when the tree API returned empty.
+- **Partial theme migration broke light mode:** Switching cards to `bg-card` left `text-white` inside six modules (white text on white backgrounds), and duplicate Tailwind tokens created CSS conflicts.
+- **Frontend/backend contract drift under fast iteration:** Adding `academicYear` to faculty repository queries conflicted with a product change that removed the year dropdown, requiring a clean revert while keeping dashboard metrics year-scoped. Some Course Repository and OBE screens had also been built ahead of their backend APIs, leaving sample data tangled with production UI.
+
+## What I would change
+
+- **Contract-first TypeScript generation:** Instead of hand-maintaining 37 service files and DTOs, generate TypeScript types directly from the Spring Boot OpenAPI (SpringDoc) spec in CI so mismatches fail at build time.
+- **Shared query boundary everywhere:** Replace manual `useState` / `useEffect` loading flags with standardized TanStack Query states so infinite skeletons, missing empty states, and `NaN%` calculations are ruled out by design.
+- **Feature-flag unbacked modules:** Any screen without a ready backend API should sit behind an explicit pending gate rather than mixing sample names or scores into production code.
+- **Zero-error CI gates from day one:** Enforce strict `tsc --noEmit` alongside lightweight Playwright checks for light/dark themes, 390px mobile layouts, and empty-state paths before merge.

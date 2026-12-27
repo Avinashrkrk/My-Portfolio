@@ -1,0 +1,51 @@
+---
+title: "Code Guardian"
+subtitle: "Automated pull request code review with GitHub Apps, Inngest, and Gemini."
+date: "2025"
+context: "Lead personal project"
+stack: "Next.js 15, TypeScript, Drizzle ORM, Neon PostgreSQL, Inngest, Gemini API, GitHub Apps, Auth.js v5"
+diagramType: "code-guardian"
+---
+
+## Problem
+
+Pull request reviews often wait on reviewer bandwidth, and generic automated comments miss team-specific conventions. I wanted a tool that reacts automatically when a PR is opened or updated, applies repository-specific rules, supports `@CodeGuardian` follow-up questions on the PR thread, and posts feedback straight back to GitHub.
+
+## Constraints
+
+- GitHub enforces strict webhook timeouts (~10 seconds), while LLM inference plus GitHub API round-trips can take 10–45 seconds.
+- LLM APIs enforce rate limits, meaning transient failures have to retry without losing the review job or duplicating comments.
+- Each repository needs its own review rules without hardcoding prompts into the app.
+
+## My part
+
+I built the application with Next.js 15 (App Router), Drizzle ORM on Neon PostgreSQL, Auth.js v5, a GitHub App (`@octokit/auth-app` and `@octokit/rest`), Inngest background jobs, and Google Gemini:
+
+- Webhook ingestion with raw body reads and constant-time HMAC-SHA256 signature verification (`crypto.timingSafeEqual`).
+- Durable Inngest workflows (`processPrReview` and `processChatComment`) where every external side effect runs inside `step.run(...)` with automatic retry on rate limits.
+- Post-then-edit comment UX: posts an immediate placeholder comment and updates it in place with the final review or answer.
+- Per-repository custom rules ("Learnings") stored in PostgreSQL and injected into modular prompt builders, using a Gemini Flash fallback chain (`3.6 → 3.7 → 3.5`).
+
+<SystemDiagram />
+
+## Key decision and the alternative rejected
+
+The biggest choice was offloading PR review and chat execution to **Inngest durable step functions** instead of running them inline in the webhook route or standing up BullMQ with Redis. Inline processing breaks GitHub's ~10-second webhook timeout and serverless limits. BullMQ would have meant hosting and maintaining a separate Redis instance and persistent worker, which was a poor fit for a serverless Vercel deployment. Inngest provided step memoization, automatic retries, and event replay with zero extra worker infrastructure.
+
+Two supporting choices followed the same pattern:
+
+- **GitHub App over OAuth tokens or PATs:** Installation-scoped tokens from `@octokit/auth-app` avoid broad user scopes and breakages when a user rotates tokens or leaves, and give the reviewer a clean bot identity.
+- **Post-then-edit comments over waiting silently:** GitHub PR threads don't support streaming responses, so updating one placeholder comment in place gives immediate confirmation without posting two comments per review.
+
+## What went wrong
+
+- **Silent multi-layer failure on production chat:** PR reviews worked in production, but `@CodeGuardian` mentions produced zero response—not even the placeholder comment. Three separate issues were stacked together: comments were still hitting an offline dev GitHub App pointing at `ngrok`, the production app lacked `issue_comment` subscription and `Issues: Read & write` (which GitHub holds back until the repo owner clicks "Accept new permissions"), and Inngest Cloud hadn't been manually synced to register `process-chat-comment`.
+- **Local `dns.lookup` crash and four failed Vercel builds:** To work around local Windows/Bun IPv6 `ENOTFOUND` errors against Neon, I monkey-patched `dns.lookup` to call `dns.resolve4`, forgetting that `pg` calls it with `{ all: true }` expecting an array of `{ address, family }` objects (`ERR_INVALID_IP_ADDRESS`). Cleaning up that patch then triggered four consecutive Vercel build failures from strict ESLint and TypeScript rules (`@ts-ignore`, unused variables, overloaded callback types, and `any`) before I started running `next build` locally before pushing.
+- **Case-sensitive mention matching:** Checking `comment.body.includes("@CodeGuardian")` risked skipping lowercase mentions; I replaced it with `/@codeguardian|@code-guardian/i`.
+
+## What I would change
+
+- **Scope the OAuth token refresh query properly:** In the dashboard token refresh path, the `UPDATE accounts` query currently filters only by `provider = "github"` without `userId`. In a multi-user setup, one user's refresh would overwrite every GitHub account row.
+- **Filter `learnings.isActive` in workers:** The table has an `isActive` flag, but the Inngest queries currently load every rule for a repository—so toggling a rule off in the UI does not stop it from reaching the prompt.
+- **Add `onFailure` handling and diff limits:** Wire an Inngest `onFailure` hook so exhausted retries move `review_jobs` from `in_progress` to `failed`, strip lockfiles and generated files before sending diffs, cap chat diffs consistently, and disclose when a diff is truncated.
+- **Automate Inngest sync and CI checks:** Connect automatic Inngest syncing on deploy so new functions never drop events silently, add `cancelOn` concurrency per `(repo, pr)` to avoid duplicate runs on rapid pushes, remove the global `dns.lookup` patch, and run `eslint`, `tsc --noEmit`, and unit tests in GitHub Actions on every PR.

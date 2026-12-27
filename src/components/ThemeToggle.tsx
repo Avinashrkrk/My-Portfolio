@@ -1,34 +1,38 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { Sun, Moon } from 'lucide-react';
+"use client";
 
-interface ThemeToggleProps {
-  darkMode: boolean;
-  toggleDarkMode: () => void;
-}
+import { useEffect, useState } from "react";
 
-const ThemeToggle: React.FC<ThemeToggleProps> = ({ darkMode, toggleDarkMode }) => {
+type Theme = "light" | "dark";
+
+export function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme | null>(null);
+
+  useEffect(() => {
+    const isDark = document.documentElement.classList.contains("dark");
+    setTheme(isDark ? "dark" : "light");
+  }, []);
+
+  function toggle() {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    document.documentElement.classList.toggle("dark", next === "dark");
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // Ignore storage errors in private browsing.
+    }
+    setTheme(next);
+  }
+
   return (
-    <motion.button
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.9 }}
-      onClick={toggleDarkMode}
-      className="fixed top-20 right-4 z-50 p-3 bg-white/10 dark:bg-gray-800/50 backdrop-blur-md rounded-full shadow-lg hover:shadow-xl transition-all"
-      aria-label="Toggle theme"
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={
+        theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+      }
+      className="font-ui text-sm text-muted hover:text-text border border-rule px-2.5 py-1 transition-colors"
     >
-      <motion.div
-        initial={false}
-        animate={{ rotate: darkMode ? 180 : 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        {darkMode ? (
-          <Sun className="text-yellow-500" size={24} />
-        ) : (
-          <Moon className="text-gray-700" size={24} />
-        )}
-      </motion.div>
-    </motion.button>
+      {theme === null ? "Theme" : theme === "dark" ? "Light" : "Dark"}
+    </button>
   );
-};
-
-export default ThemeToggle;
+}
