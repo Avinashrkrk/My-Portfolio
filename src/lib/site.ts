@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "Avinash Pathak",
-  role: "Frontend developer with DevOps skills",
+  role: "Software developer moving into DevOps and cloud",
   location: "Kolkata, India",
   availability: "Open to full-time roles",
   email: "avinashpathak298@gmail.com",
@@ -10,7 +10,7 @@ export const siteConfig = {
   repoUrl: "https://github.com/Avinashrkrk/My-Portfolio",
   resumePath: "/Avinash_Pathak.pdf",
   intro:
-    "I build web applications with Next.js and TypeScript, and I set up the Docker and CI/CD that ships them. Most recently I worked on a multi-role accreditation platform at TrainingMug. I'm looking for my next team.",
+    "I build web apps with Next.js and TypeScript, and I am learning Linux, networking and cloud.",
 } as const;
 
 export interface WorkEntry {
@@ -34,7 +34,7 @@ export const experience: readonly WorkEntry[] = [
     bullets: [
       "Built core AccreditPro modules in React, TypeScript, and Tailwind CSS against Java Spring Boot REST APIs across 8+ role portals (HOD, IQAC, Institutional Admin, Coordinator).",
       "Implemented client-side CSV ingestion with schema validation, in-file duplicate detection, and row-level error reports so bad data was not committed.",
-      "Added role-based access control on protected routes and a read-only guard (useReadOnly) for impersonation sessions.",
+      "Added role-based access control on protected routes and a read-only guard for impersonation sessions.",
       "Built coding assessment interfaces, admin consoles, and analytics dashboards for the TrainingMug platform using Next.js and Zustand/Redux.",
       "Containerized client apps with Docker and set up GitHub Actions workflows with ESLint, tsc --noEmit gates, and image deployment.",
     ],
@@ -53,7 +53,8 @@ export const experience: readonly WorkEntry[] = [
     role: "Machine Learning Intern",
     company: "Tech-A-Intern",
     location: "Remote",
-    summary: "Short internship focused on data analysis and supervised machine learning in Python.",
+    summary:
+      "Short internship focused on data analysis and supervised machine learning in Python.",
   },
   {
     date: "Feb – Mar 2023",
@@ -69,15 +70,13 @@ export interface ProjectEntry {
   title: string;
   label: string;
   date: string;
-  summary: string;
-  problem?: string;
-  myPart?: string;
+  description: string;
+  stack: string;
+  previewKind?: "code-guardian" | "accreditpro" | "shopixo";
   featured?: boolean;
   mdxSlug?: string;
   repoUrl?: string;
   liveUrl?: string;
-  href?: string;
-  linkText?: string;
 }
 
 /**
@@ -89,105 +88,99 @@ export const projects: readonly ProjectEntry[] = [
   {
     slug: "code-guardian",
     title: "Code Guardian",
-    label: "Lead project · Case study",
+    label: "Lead project",
     date: "2025",
-    summary:
-      "AI code review tool that receives GitHub PR webhooks, runs Inngest background jobs with retry on rate limits, posts Gemini-generated review comments back to the PR, and supports per-repo custom rules.",
-    problem:
-      "PR reviews often wait on reviewer bandwidth, and generic automated comments miss repository-specific conventions.",
-    myPart:
-      "Built the Next.js 15 app, HMAC-verified GitHub webhook receiver, durable Inngest workflows, Drizzle/PostgreSQL rules store, and Gemini fallback chain.",
+    description:
+      "AI pull request reviewer that processes GitHub webhooks asynchronously with Inngest retries. Supports per-repo custom rules and posts Gemini-generated feedback back to the PR thread.",
+    stack: "Next.js 15 · TypeScript · Drizzle ORM · PostgreSQL · Inngest · Gemini",
+    previewKind: "code-guardian",
     featured: true,
     mdxSlug: "code-guardian",
-    href: "/work/code-guardian",
-    linkText: "Read case study",
   },
   {
     slug: "accreditpro",
     title: "AccreditPro",
-    label: "TrainingMug · Case study",
+    label: "TrainingMug",
     date: "2025–2026",
-    summary:
-      "Multi-tenant accreditation platform built with React, TypeScript, and Tailwind CSS against Java Spring Boot REST APIs across 8+ role portals, with client-side CSV validation and read-only impersonation guards.",
+    description:
+      "Multi-tenant accreditation platform built across 8+ institutional role portals. Includes client-side CSV validation, role-based access control, and read-only impersonation mode.",
+    stack: "React · TypeScript · Tailwind CSS · Spring Boot REST APIs · Docker",
+    previewKind: "accreditpro",
     featured: true,
     mdxSlug: "accreditpro",
-    href: "/work/accreditpro",
-    linkText: "Read case study",
   },
   {
     slug: "shopixo",
     title: "Shopixo",
-    label: "Freelance project",
+    label: "Freelance",
     date: "2025",
-    summary:
-      "E-commerce web application built with React, TypeScript, Supabase, and PostgreSQL, covering product listings, cart state, and checkout.",
+    description:
+      "E-commerce web app covering product listings, shopping cart state, and checkout flow. Backed by Supabase authentication and a PostgreSQL database.",
+    stack: "React · TypeScript · Supabase · PostgreSQL",
+    previewKind: "shopixo",
     featured: true,
-    href: "/work#shopixo",
-    linkText: "View work details",
     repoUrl: "https://github.com/Avinashrkrk/Shopixo",
   },
   {
     slug: "ats-score-checker",
     title: "ATS Score Checker",
-    label: "Python · Streamlit · Gemini",
+    label: "Tool",
     date: "2024",
-    summary:
+    description:
       "Parses a PDF resume, finds keyword gaps against a job description, and returns a score with suggestions.",
+    stack: "Python · Streamlit · Gemini",
     repoUrl: "https://github.com/Avinashrkrk/ATS-Score-Checker-",
   },
   {
     slug: "whispr",
     title: "Whispr",
-    label: "React · TypeScript · Supabase · PostgreSQL",
+    label: "Project",
     date: "2024",
-    summary: "Real-time chat app built with React, TypeScript, Supabase, and PostgreSQL.",
+    description: "Real-time chat app built with React, TypeScript, Supabase, and PostgreSQL.",
+    stack: "React · TypeScript · Supabase · PostgreSQL",
   },
   {
     slug: "tutorium",
     title: "Tutorium",
-    label: "React · Node.js · Socket.io · WebRTC",
+    label: "Project",
     date: "2024",
-    summary: "Learning management system built with React, Node.js, Socket.io, and WebRTC.",
+    description: "Learning management system built with React, Node.js, Socket.io, and WebRTC.",
+    stack: "React · Node.js · Socket.io · WebRTC",
     repoUrl: "https://github.com/Avinashrkrk/Tutorium",
   },
   {
     slug: "bitcoin-price-prediction",
     title: "Bitcoin price prediction",
-    label: "LSTM · PyTorch",
+    label: "ML experiment",
     date: "2024",
-    summary: "Time-series forecasting experiment using LSTM and PyTorch.",
+    description: "Time-series forecasting experiment using LSTM and PyTorch.",
+    stack: "Python · PyTorch · LSTM",
     repoUrl: "https://github.com/Avinashrkrk/Bitcoin-Price-Prediction",
   },
   {
     slug: "emotion-detection",
     title: "Emotion detection",
-    label: "scikit-learn · neattext",
+    label: "ML experiment",
     date: "2023",
-    summary: "Text classification project using scikit-learn and neattext.",
+    description: "Text classification project using scikit-learn and neattext.",
+    stack: "Python · scikit-learn · neattext",
     repoUrl: "https://github.com/Avinashrkrk/Emotion-Detection",
   },
 ] as const;
 
 export const skillGroups: readonly { label: string; items: string }[] = [
   {
-    label: "Languages",
-    items: "TypeScript, JavaScript, Python, SQL",
-  },
-  {
-    label: "Frontend",
-    items: "React, Next.js, Tailwind CSS, HTML5, CSS3, Zustand, Redux",
-  },
-  {
-    label: "Backend and databases",
-    items: "Node.js, Express, Drizzle ORM, PostgreSQL, MySQL, Supabase",
-  },
-  {
-    label: "DevOps",
-    items: "Linux, shell scripting, networking, Docker, GitHub Actions, CI/CD",
+    label: "I build with",
+    items:
+      "TypeScript, JavaScript, React, Next.js, Tailwind CSS, HTML, CSS, Zustand, Redux, Node.js, PostgreSQL, Supabase, Drizzle ORM, Python, SQL, Docker, GitHub Actions, CI/CD",
   },
   {
     label: "AI/ML",
     items: "PyTorch, RAG, LLMs, OpenCV, YOLO",
+  },
+  {
+    label: "Currently learning",
+    items: "Linux, shell scripting, networking",
   },
 ] as const;
 

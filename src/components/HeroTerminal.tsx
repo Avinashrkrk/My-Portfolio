@@ -11,9 +11,9 @@ import {
 
 type CommandName =
   | "help"
-  | "work"
   | "projects"
   | "skills"
+  | "experience"
   | "research"
   | "resume"
   | "contact"
@@ -21,77 +21,71 @@ type CommandName =
 
 const COMMANDS: readonly CommandName[] = [
   "help",
-  "work",
   "projects",
   "skills",
+  "experience",
   "research",
   "resume",
   "contact",
   "clear",
 ];
 
-const INTRO_TEXT = [
-  `${siteConfig.name} — Frontend Developer Intern (2025–2026)`,
-  `${siteConfig.location} · ${siteConfig.availability}`,
-  `Type a command below or tap a chip. Try "help".`,
-].join("\n");
+// No job title and no "intern" here — intern title stays strictly in Experience.
+const WHOAMI_LINE = `${siteConfig.name} · ${siteConfig.role} · ${siteConfig.location}`;
 
-interface HistoryEntry {
-  id: number;
+interface CommandResult {
   command: string;
   lines: string[];
   link?: { label: string; href: string; external?: boolean };
 }
 
-function getCommandOutput(raw: string): Omit<HistoryEntry, "id" | "command"> | null {
+function getOutput(raw: string): CommandResult | null {
   const cmd = raw.trim().toLowerCase();
   if (!cmd) return null;
 
   switch (cmd) {
     case "help":
       return {
+        command: cmd,
         lines: [
-          "Available commands:",
-          "  work      experience summary",
-          "  projects  selected and archived projects",
-          "  skills    grouped tech stack",
-          "  research  publication, awards, education",
-          "  resume    download link (PDF)",
-          "  contact   email, GitHub, LinkedIn",
-          "  clear     reset terminal output",
+          "projects    featured & archived work",
+          "skills      I build with / AI/ML / Currently learning",
+          "experience  work history (incl. TrainingMug)",
+          "research    paper, awards & education",
+          "resume      PDF download link",
+          "contact     email, GitHub, LinkedIn",
+          "clear       return to compact whoami view",
         ],
-      };
-    case "work":
-      return {
-        lines: experience.map(
-          (entry) => `${entry.date}  ${entry.role}, ${entry.company} (${entry.location})`
-        ),
-        link: { label: "View full work history (/work)", href: "/work" },
       };
     case "projects":
       return {
-        lines: projects.map((item) =>
-          item.featured
-            ? `* ${item.title} (${item.date}) — ${item.label}`
-            : `- ${item.title} (${item.label})`
+        command: cmd,
+        lines: projects.map((p) =>
+          p.featured ? `* ${p.title} (${p.date}) — ${p.stack}` : `- ${p.title} (${p.stack})`
         ),
-        link: {
-          label: "Read Code Guardian case study",
-          href: "/work/code-guardian",
-        },
+        link: { label: "Jump to Projects", href: "#projects" },
       };
     case "skills":
       return {
-        lines: skillGroups.map((group) => `${group.label}: ${group.items}`),
+        command: cmd,
+        lines: skillGroups.map((g) => `${g.label}: ${g.items}`),
+        link: { label: "Jump to Skills", href: "#skills" },
+      };
+    case "experience":
+    case "work":
+      return {
+        command: cmd,
+        lines: experience.map(
+          (e) => `${e.date}  ${e.role}, ${e.company} (${e.location})`
+        ),
+        link: { label: "Jump to Experience", href: "#experience" },
       };
     case "research":
       return {
+        command: cmd,
         lines: [
           `Paper (${researchAndAwards.paper.date}): ${researchAndAwards.paper.title}`,
-          `Venue: ${researchAndAwards.paper.venue}`,
-          ...researchAndAwards.awards.map(
-            (award) => `Award (${award.date}): ${award.title}`
-          ),
+          ...researchAndAwards.awards.map((a) => `Award (${a.date}): ${a.title}`),
           `Education: ${researchAndAwards.education.degree}, ${researchAndAwards.education.school} (${researchAndAwards.education.detail})`,
         ],
         link: {
@@ -102,14 +96,16 @@ function getCommandOutput(raw: string): Omit<HistoryEntry, "id" | "command"> | n
       };
     case "resume":
       return {
-        lines: ["Resume PDF ready for download."],
+        command: cmd,
+        lines: ["Avinash_Pathak.pdf is ready to download."],
         link: {
-          label: "Download Avinash_Pathak_Resume.pdf",
+          label: "Download resume (PDF)",
           href: siteConfig.resumePath,
         },
       };
     case "contact":
       return {
+        command: cmd,
         lines: [
           `email:    ${siteConfig.email}`,
           `github:   ${siteConfig.github}`,
@@ -122,97 +118,69 @@ function getCommandOutput(raw: string): Omit<HistoryEntry, "id" | "command"> | n
       };
     default:
       return {
-        lines: [
-          `Unknown command: "${cmd}". Type "help" for available commands.`,
-        ],
+        command: cmd,
+        lines: [`Unknown command: "${cmd}". Try "help".`],
       };
   }
 }
 
 export function HeroTerminal() {
-  const [typedIntro, setTypedIntro] = useState(INTRO_TEXT);
-  const [introDone, setIntroDone] = useState(true);
+  const [typed, setTyped] = useState(WHOAMI_LINE);
+  const [done, setDone] = useState(true);
   const [input, setInput] = useState("");
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
-  const nextIdRef = useRef(1);
-  const hasStartedTypingRef = useRef(false);
-  const outputRef = useRef<HTMLDivElement | null>(null);
+  const [result, setResult] = useState<CommandResult | null>(null);
+  const startedRef = useRef(false);
 
   useEffect(() => {
-    if (hasStartedTypingRef.current) return;
-    hasStartedTypingRef.current = true;
+    if (startedRef.current) return;
+    startedRef.current = true;
 
-    const prefersReduced =
+    const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
 
-    if (prefersReduced) {
-      setTypedIntro(INTRO_TEXT);
-      setIntroDone(true);
-      return;
-    }
+    setTyped("");
+    setDone(false);
 
-    setTypedIntro("");
-    setIntroDone(false);
-
-    let index = 0;
+    let i = 0;
     const timer = window.setInterval(() => {
-      index += 3;
-      if (index >= INTRO_TEXT.length) {
-        setTypedIntro(INTRO_TEXT);
-        setIntroDone(true);
+      i += 3;
+      if (i >= WHOAMI_LINE.length) {
+        setTyped(WHOAMI_LINE);
+        setDone(true);
         window.clearInterval(timer);
       } else {
-        setTypedIntro(INTRO_TEXT.slice(0, index));
+        setTyped(WHOAMI_LINE.slice(0, i));
       }
     }, 18);
 
-    function skipIntro() {
+    function skip() {
       window.clearInterval(timer);
-      setTypedIntro(INTRO_TEXT);
-      setIntroDone(true);
+      setTyped(WHOAMI_LINE);
+      setDone(true);
     }
 
-    window.addEventListener("keydown", skipIntro, { once: true });
-
+    window.addEventListener("keydown", skip, { once: true });
     return () => {
       window.clearInterval(timer);
-      window.removeEventListener("keydown", skipIntro);
+      window.removeEventListener("keydown", skip);
     };
   }, []);
 
-  useEffect(() => {
-    if (outputRef.current && history.length > 0) {
-      outputRef.current.scrollTop = outputRef.current.scrollHeight;
+  function runCommand(raw: string) {
+    if (!done) {
+      setTyped(WHOAMI_LINE);
+      setDone(true);
     }
-  }, [history]);
-
-  function runCommand(rawCommand: string) {
-    if (!introDone) {
-      setTypedIntro(INTRO_TEXT);
-      setIntroDone(true);
-    }
-
-    const trimmed = rawCommand.trim().toLowerCase();
-    if (!trimmed) return;
-
-    if (trimmed === "clear") {
-      setHistory([]);
+    const cmd = raw.trim().toLowerCase();
+    if (!cmd) return;
+    if (cmd === "clear") {
+      setResult(null);
       setInput("");
       return;
     }
-
-    const result = getCommandOutput(trimmed);
-    if (!result) return;
-
-    const entry: HistoryEntry = {
-      id: nextIdRef.current++,
-      command: trimmed,
-      lines: result.lines,
-      link: result.link,
-    };
-
-    setHistory((prev) => [...prev, entry]);
+    setResult(getOutput(cmd));
     setInput("");
   }
 
@@ -222,104 +190,104 @@ export function HeroTerminal() {
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (!introDone && e.key !== "Tab") {
-      setTypedIntro(INTRO_TEXT);
-      setIntroDone(true);
+    if (!done && e.key !== "Tab") {
+      setTyped(WHOAMI_LINE);
+      setDone(true);
     }
   }
 
   return (
-    <section
-      className="border border-rule bg-surface flex flex-col h-[380px] md:h-[440px]"
-      aria-label="Interactive portfolio terminal"
+    <div
+      className="border border-rule font-mono text-[13px]"
+      style={{ backgroundColor: "var(--color-muted-surface)" }}
+      aria-label="Interactive terminal"
     >
-      {/* Header bar */}
-      <div className="flex items-center justify-between border-b border-rule px-4 h-10 shrink-0">
-        <span className="font-mono text-xs text-muted">
-          avinash@kolkata:~
-        </span>
-        <span className="font-mono text-xs text-muted">interactive</span>
-      </div>
-
-      {/* Scrollable output */}
-      <div
-        ref={outputRef}
-        role="log"
-        aria-live="polite"
-        aria-relevant="additions"
-        className="p-4 sm:p-5 font-mono text-[13px] leading-[1.6] overflow-y-auto flex-1 space-y-4 text-text"
-      >
-        <div>
-          <p className="whitespace-nowrap">
-            <span style={{ color: "var(--color-accent)" }}>$</span> whoami
-          </p>
-          <p className="text-muted whitespace-pre-wrap pl-3 mt-1">
-            {typedIntro}
-            {!introDone && (
+      {/* Compact horizontal console strip */}
+      <div className="px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div
+          role="log"
+          aria-live="polite"
+          className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-text min-w-0"
+        >
+          <span
+            className="font-semibold whitespace-nowrap shrink-0"
+            style={{ color: "var(--color-accent)" }}
+          >
+            $ whoami
+          </span>
+          <span className="text-muted" aria-hidden="true">
+            →
+          </span>
+          <span className="break-words">
+            {typed}
+            {!done && (
               <span aria-hidden="true" className="ml-0.5 text-text">
                 _
               </span>
             )}
-          </p>
+          </span>
         </div>
 
-        {history.map((entry) => (
-          <div key={entry.id}>
-            <p className="whitespace-nowrap">
-              <span style={{ color: "var(--color-accent)" }}>$</span>{" "}
-              {entry.command}
+        <div
+          className="flex flex-wrap items-center gap-1.5 shrink-0"
+          role="group"
+          aria-label="Terminal commands"
+        >
+          {COMMANDS.map((cmd) => (
+            <button
+              key={cmd}
+              type="button"
+              onClick={() => runCommand(cmd)}
+              className="font-mono text-xs border border-rule bg-surface px-2 py-1 text-text hover:border-accent transition-colors"
+            >
+              {cmd}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Fitted output area — only renders when a command is active */}
+      {result && (
+        <div
+          role="region"
+          aria-live="polite"
+          aria-label={`Output for ${result.command}`}
+          className="border-t border-rule px-4 py-3 bg-surface space-y-1"
+        >
+          <p className="text-xs text-muted mb-1.5">
+            <span style={{ color: "var(--color-accent)" }}>$</span>{" "}
+            {result.command}
+          </p>
+          {result.lines.map((line, idx) => (
+            <p key={idx} className="text-text text-xs leading-relaxed break-words">
+              {line}
             </p>
-            <div className="text-muted pl-3 mt-1 space-y-0.5">
-              {entry.lines.map((line, idx) => (
-                <p key={idx} className="break-words">
-                  {line}
-                </p>
-              ))}
-              {entry.link && (
-                <p className="pt-1">
-                  <a
-                    href={entry.link.href}
-                    target={entry.link.external ? "_blank" : undefined}
-                    rel={entry.link.external ? "noreferrer" : undefined}
-                  >
-                    {entry.link.label}
-                  </a>
-                </p>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+          {result.link && (
+            <p className="pt-1.5 font-ui text-xs">
+              <a
+                href={result.link.href}
+                target={result.link.external ? "_blank" : undefined}
+                rel={result.link.external ? "noreferrer" : undefined}
+              >
+                {result.link.label}
+              </a>
+            </p>
+          )}
+        </div>
+      )}
 
-      {/* Clickable command chips */}
-      <div
-        className="border-t border-rule px-3 py-2 flex flex-wrap gap-1.5 shrink-0"
-        role="group"
-        aria-label="Quick terminal commands"
-      >
-        {COMMANDS.map((cmd) => (
-          <button
-            key={cmd}
-            type="button"
-            onClick={() => runCommand(cmd)}
-            className="font-mono text-xs border border-rule bg-bg px-2 py-1 text-text hover:border-accent transition-colors"
-          >
-            {cmd}
-          </button>
-        ))}
-      </div>
-
-      {/* Command input (no autofocus so it never steals focus) */}
+      {/* Slim command input (no autofocus) */}
       <form
         onSubmit={handleSubmit}
-        className="border-t border-rule px-4 h-11 flex items-center gap-2 shrink-0"
+        className="border-t border-rule px-4 h-9 flex items-center gap-2"
       >
         <label htmlFor="terminal-input" className="sr-only">
           Terminal command
         </label>
         <span
           aria-hidden="true"
-          className="font-mono text-[13px] shrink-0"
+          className="text-xs shrink-0"
           style={{ color: "var(--color-accent)" }}
         >
           $
@@ -330,12 +298,12 @@ export function HeroTerminal() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="type help"
+          placeholder="type a command (help, projects, skills, experience, research, resume, contact, clear)"
           autoComplete="off"
           spellCheck={false}
-          className="w-full bg-transparent font-mono text-[13px] text-text placeholder:text-muted focus:outline-none"
+          className="w-full bg-transparent text-xs text-text placeholder:text-muted focus:outline-none"
         />
       </form>
-    </section>
+    </div>
   );
 }

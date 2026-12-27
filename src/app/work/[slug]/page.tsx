@@ -62,7 +62,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
     <article className="mx-auto max-w-[1120px] px-5 sm:px-8 pt-12 sm:pt-16">
       <div className="max-w-[680px]">
         <p className="font-ui text-sm text-muted mb-6">
-          <Link href="/work">Back to work</Link>
+          <Link href="/#projects">Back to projects</Link>
         </p>
 
         <header>

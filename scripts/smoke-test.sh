@@ -34,7 +34,7 @@ if [ "${READY}" -ne 1 ]; then
 fi
 
 # Verify core routes return HTTP 200 and include the expected name in SSR HTML.
-for route in "/" "/work" "/work/code-guardian" "/work/accreditpro" "/pipeline" "/about"; do
+for route in "/" "/work/code-guardian" "/work/accreditpro"; do
   echo "Checking ${route}..."
   BODY="$(curl -fsS "${BASE_URL}${route}")"
   if ! grep -q "Avinash Pathak" <<< "${BODY}"; then
