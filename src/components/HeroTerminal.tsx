@@ -218,13 +218,19 @@ export function HeroTerminal() {
           <span className="text-muted" aria-hidden="true">
             →
           </span>
-          <span className="break-words">
-            {typed}
-            {!done && (
-              <span aria-hidden="true" className="ml-0.5 text-text">
-                _
-              </span>
-            )}
+          <span className="relative inline-block min-w-0">
+            {/* Invisible full line reserves exact height so typing causes 0 CLS */}
+            <span className="invisible break-words" aria-hidden="true">
+              {WHOAMI_LINE}
+            </span>
+            <span className="absolute inset-0 break-words">
+              {typed}
+              {!done && (
+                <span aria-hidden="true" className="ml-0.5 text-text">
+                  _
+                </span>
+              )}
+            </span>
           </span>
         </div>
 
